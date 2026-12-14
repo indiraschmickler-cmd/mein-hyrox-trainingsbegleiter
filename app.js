@@ -13,7 +13,29 @@ function show(view){$$('.view').forEach(x=>x.classList.toggle('active',x.id===vi
 $$('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
 $$('[data-unit]').forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.unit;$$('[data-unit]').forEach(x=>x.classList.toggle('selected',x===b));renderExercises()}));
 function renderExercises(){$('#exerciseList').innerHTML=exercises[unit].map((e,i)=>`<article class="exercise"><div class="exercise-head"><div><h4>${e[0]}</h4><small>${e[1]} · ${e[2]}</small></div></div><div class="exercise-fields"><label>Gewicht (kg)<input type="number" min="0" step="0.5" data-ex="${i}" data-field="weight" value="${e[3]}" placeholder="kg"></label><label>Wdh. je Satz<input type="text" data-ex="${i}" data-field="reps" placeholder="z. B. 12/11/10"></label><label>RIR<input type="number" min="0" max="5" data-ex="${i}" data-field="rir" placeholder="1–3"></label></div></article>`).join('')}
-$('#saveStrength').addEventListener('click',()=>{const items=exercises[unit].map((e,i)=>({name:e[0],weight:$(`[data-ex="${i}"][data-field="weight"]`).value,reps:$(`[data-ex="${i}"][data-field="reps"]`).value,rir:$(`[data-ex="${i}"][data-field="rir"]`).value})).filter(x=>x.weight||x.reps);data.strength.unshift({unit,date:$('#strengthDate').value||dateToday(),effort:$('#strengthEffort').value,notes:$('#strengthNotes').value,items});$('#strengthNotes').value='';alert('Krafttraining gespeichert.');save()});
+function getRecommendation(exercise,item){
+  const match=exercise[1].match(/(\d+)\s*×\s*(\d+)\s*[–-]\s*(\d+)/);
+  if(!match||!item.weight||!item.reps||item.rir==='')return null;
+  const targetSets=Number(match[1]),topReps=Number(match[3]);
+  const reps=item.reps.split(/[\/,;\s]+/).filter(Boolean).map(Number);
+  if(reps.length!==targetSets||reps.some(n=>!Number.isFinite(n)||n<1))return null;
+  const rir=Number(item.rir),weight=Number(item.weight);
+  if(rir===0)return `${item.name}: Beim letzten Satz war keine Wiederholung mehr in Reserve. Gewicht beim nächsten Mal beibehalten oder leicht reduzieren; nicht bis zum Muskelversagen trainieren.`;
+  if(reps.every(n=>n>=topReps)&&rir>=1&&rir<=3){
+    const increment=weight===0?0:Math.max(0.5,Math.round(weight*0.025*2)/2);
+    if(weight===0)return `${item.name}: Alle Sätze am oberen Wiederholungsziel. Erst eine kleine Zusatzlast wählen, sofern Technik und Beschwerdenfreiheit stabil bleiben.`;
+    return `${item.name}: Alle ${targetSets} Sätze mit mindestens ${topReps} Wiederholungen und ${rir} Wdh. in Reserve geschafft. Beim nächsten Training kannst Du vorsichtig um etwa ${increment} kg steigern (kleinste verfügbare Stufe).`;
+  }
+  if(rir>3)return `${item.name}: Es waren noch ${rir} Wiederholungen in Reserve. Behalte das Gewicht zunächst bei und steigere innerhalb des Wiederholungsbereichs.`;
+  return `${item.name}: Gewicht zunächst beibehalten und versuchen, die Wiederholungen bei sauberer Technik schrittweise zu erhöhen.`;
+}
+function showRecommendations(items){
+  const box=$('#recommendations');
+  const messages=items.map(item=>{const ex=exercises[unit].find(e=>e[0]===item.name);return ex?getRecommendation(ex,item):null}).filter(Boolean);
+  box.hidden=false;
+  box.innerHTML='<strong>Deine Empfehlungen fürs nächste Training</strong><ul>'+ (messages.length?messages.map(m=>`<li>${esc(m)}</li>`).join(''):'<li>Für eine Empfehlung trage bitte bei den Übungen Gewicht, Wiederholungen je Satz (z. B. 12/12/12) und RIR ein.</li>')+'</ul><small>Steigere nur bei sauberer Technik und ohne Schmerzen, Bauchdruck oder Vorwölbung. Bei Beschwerden Gewicht reduzieren oder Übung anpassen.</small>';
+}
+$('#saveStrength').addEventListener('click',()=>{const items=exercises[unit].map((e,i)=>({name:e[0],weight:$(`[data-ex="${i}"][data-field="weight"]`).value,reps:$(`[data-ex="${i}"][data-field="reps"]`).value,rir:$(`[data-ex="${i}"][data-field="rir"]`).value})).filter(x=>x.weight||x.reps);data.strength.unshift({unit,date:$('#strengthDate').value||dateToday(),effort:$('#strengthEffort').value,notes:$('#strengthNotes').value,items});showRecommendations(items);$('#strengthNotes').value='';alert('Krafttraining gespeichert. Deine Empfehlungen stehen direkt unter den Übungen.');save()});
 $('#saveRun').addEventListener('click',()=>{let km=Number($('#runDistance').value),min=Number($('#runMinutes').value);if(!km||!min){alert('Bitte Distanz und Zeit eintragen.');return}data.runs.unshift({date:$('#runDate').value||dateToday(),km,min,type:$('#runType').value,effort:$('#runEffort').value,notes:$('#runNotes').value});$('#runNotes').value='';alert('Lauf gespeichert.');save()});
 ['runDistance','runMinutes'].forEach(id=>$('#'+id).addEventListener('input',()=>$('#pacePreview').textContent='Pace: '+pace(Number($('#runDistance').value),Number($('#runMinutes').value))));
 $('#saveFeedback').addEventListener('click',()=>{data.feedback.unshift({date:$('#feedbackDate').value||monday(),load:$('#weeklyLoad').value,recovery:$('#recovery').value,completed:$('#completed').value,symptoms:$('#symptoms').value,next:$('#nextWeek').value});alert('Wochenfeedback gespeichert.');save()});
