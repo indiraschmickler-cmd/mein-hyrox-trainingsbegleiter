@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172a24"><meta name="description" content="Dein persönlicher Trainingsbegleiter – lokal auf deinem Smartphone.">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+  <title>Trainingsbegleiter</title>
+</head>
+<body>
+<header class="topbar"><div><p class="eyebrow">DEIN PERSÖNLICHER TRAININGSBEGLEITER</p><h1>Trainingsplan</h1></div><span class="brand-mark">TB</span></header>
+<nav class="tabs" aria-label="Hauptnavigation">
+  <button class="tab active" data-view="home">Übersicht</button><button class="tab" data-view="strength">Kraft</button><button class="tab" data-view="run">Laufen</button><button class="tab" data-view="progress">Fortschritt</button><button class="tab" data-view="feedback">Feedback</button>
+</nav>
+<main>
+<section id="home" class="view active">
+  <div class="welcome"><div><p class="eyebrow">DEINE WOCHE</p><h2>Stark. Schritt für Schritt.</h2><p class="muted">Konstant trainieren, sauber steigern und Erholung ernst nehmen.</p></div><div class="week-date" id="today"></div></div>
+  <div class="stats-grid"><article class="stat-card"><span>Einheiten erledigt</span><strong id="weekDone">0 / 4</strong></article><article class="stat-card"><span>Diese Woche</span><strong id="weekKm">0 km</strong></article></div>
+  <h3>Dein Trainingsplan</h3><div id="weekPlan" class="plan-list"></div>
+  <div class="note-card"><strong>Dein Trainingsfokus</strong><p>2 Krafttrainings, 2 Laufeinheiten und ausreichend Erholung. Die Wochentage bleiben flexibel.</p></div>
+  <p class="privacy-note">🔒 Deine Einträge werden nur lokal in diesem Browser gespeichert.</p>
+</section>
+<section id="strength" class="view">
+  <p class="eyebrow">KRAFTTRAINING · 45–60 MIN</p><h2>Krafttraining</h2><p class="muted">Wähle eine Einheit, trage Deine Arbeitsgewichte ein und speichere Dein Training.</p>
+  <div class="segmented"><button class="selected" data-unit="A">Einheit A · Beine</button><button data-unit="B">Einheit B · HYROX</button></div>
+  <div id="exerciseList"></div>
+  <div class="form-card"><h3>Training abschließen</h3><label>Datum<input type="date" id="strengthDate"></label><label>Belastungsgefühl (1–10)<input type="number" id="strengthEffort" min="1" max="10" value="7"></label><label>Notizen / Beschwerden<textarea id="strengthNotes" rows="2" placeholder="z. B. Technik stabil, keine Beschwerden"></textarea></label><button class="primary" id="saveStrength">Krafttraining speichern</button></div>
+</section>
+<section id="run" class="view">
+  <p class="eyebrow">LAUFTRAINING</p><h2>Deine Läufe</h2><p class="muted">Zwei Laufeinheiten pro Woche: ein lockerer Lauf und ein längerer Lauf oder eine gezielte Qualitätseinheit.</p>
+  <div class="note-card"><strong>Orientierung für lockere Läufe</strong><p>Starte bewusst langsam. Bei Dir zählt der Sprechtest: Du solltest in ganzen Sätzen sprechen können. 6:20 min/km war zuletzt zu anstrengend – verlangsame bei Bedarf deutlich.</p></div>
+  <div class="form-card"><h3>Lauf eintragen</h3><label>Datum<input type="date" id="runDate"></label><div class="two-col"><label>Distanz (km)<input type="number" id="runDistance" min="0" step="0.1" placeholder="z. B. 6"></label><label>Zeit (Minuten)<input type="number" id="runMinutes" min="0" step="1" placeholder="z. B. 38"></label></div><label>Art des Laufs<select id="runType"><option>Lockerer Lauf</option><option>Langer Lauf</option><option>Intervalle / Tempo</option><option>HYROX-Lauf</option></select></label><label>Belastung (1–10)<input type="number" id="runEffort" min="1" max="10" value="5"></label><label>Notizen<textarea id="runNotes" rows="2" placeholder="Wie hat sich der Lauf angefühlt?"></textarea></label><button class="primary" id="saveRun">Lauf speichern</button><p class="calculated" id="pacePreview">Pace: –</p></div>
+  <h3>Letzte Läufe</h3><div id="runHistory" class="history-list"></div>
+</section>
+<section id="progress" class="view">
+  <p class="eyebrow">DEINE ENTWICKLUNG</p><h2>Fortschritt</h2><div class="stats-grid"><article class="stat-card"><span>Gesamte Läufe</span><strong id="totalRuns">0</strong></article><article class="stat-card"><span>Gelaufene Kilometer</span><strong id="totalKm">0 km</strong></article></div>
+  <h3>Kraftwerte</h3><p class="muted">Zuletzt gespeicherte Arbeitsgewichte je Übung.</p><div id="strengthProgress" class="progress-list"></div>
+  <h3>Laufentwicklung</h3><div id="runProgress" class="history-list"></div>
+  <div class="form-card"><h3>Datensicherung</h3><p class="muted">Exportiere Deine Einträge regelmäßig. Beim Löschen der Browserdaten können lokale Daten verloren gehen.</p><div class="button-row"><button class="secondary" id="exportData">Daten exportieren</button><label class="file-button">Importieren<input type="file" id="importData" accept="application/json"></label></div></div>
+</section>
+<section id="feedback" class="view">
+  <p class="eyebrow">WOCHENRÜCKBLICK</p><h2>Wie lief Deine Woche?</h2><p class="muted">Dein Feedback hilft Dir, die nächste Woche sinnvoll zu steuern.</p>
+  <div class="form-card"><label>Woche ab (Montag)<input type="date" id="feedbackDate"></label><label>Gesamtbelastung<select id="weeklyLoad"><option value="">Bitte auswählen</option><option>Leicht</option><option>Mittel</option><option>Hoch</option><option>Sehr hoch</option></select></label><label>Erholung<select id="recovery"><option value="">Bitte auswählen</option><option>Gut</option><option>Ausreichend</option><option>Schlecht</option></select></label><label>Welche Einheiten hast Du absolviert?<textarea id="completed" rows="3" placeholder="z. B. Kraft A, lockerer Lauf, Kraft B"></textarea></label><label>Schmerzen, Druckgefühl oder andere Beschwerden<textarea id="symptoms" rows="2" placeholder="Bitte auch Bauchdruck, Vorwölbung oder Schmerzen notieren."></textarea></label><label>Was möchtest Du nächste Woche verändern?<textarea id="nextWeek" rows="2"></textarea></label><button class="primary" id="saveFeedback">Wochenfeedback speichern</button></div>
+  <h3>Letzte Rückmeldungen</h3><div id="feedbackHistory" class="history-list"></div>
+  <div class="note-card caution"><strong>Wichtiger Hinweis</strong><p>Bei Deiner Rektusdiastase: Übung abbrechen oder anpassen, wenn sich eine deutliche Vorwölbung, Druck, Schmerzen oder ein Kontrollverlust der Rumpfspannung zeigen. Nicht pressen oder die Luft anhalten. Die App ersetzt keine physiotherapeutische oder ärztliche Einschätzung.</p></div>
+</section>
+</main>
+<footer>Trainingsbegleiter · lokale Speicherung auf diesem Gerät</footer>
+<script src="app.js"></script>
+</body></html>
